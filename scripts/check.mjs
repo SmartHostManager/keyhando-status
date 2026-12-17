@@ -89,15 +89,15 @@ async function readJson(path, fallback) {
   try { return JSON.parse(await readFile(path, 'utf8')); } catch (error) { if (error.code === 'ENOENT') return fallback; throw error; }
 }
 
-export async function runChecks(root = process.cwd()) {
+export async function runChecks(root = process.cwd(), { now = new Date(), fetch: fetcher = globalThis.fetch } = {}) {
   const config = await readJson(join(root,'status.config.json'));
   const dataDir = join(root,'data'), dailyDir = join(dataDir,'daily');
   await mkdir(dailyDir, {recursive:true});
   const previous = await readJson(join(dataDir,'current.json'), {components:{},raw:[]});
-  const checkedAt = new Date().toISOString(), today = checkedAt.slice(0,10);
+  const checkedAt = now.toISOString(), today = checkedAt.slice(0,10);
   const components = {};
   await Promise.all(config.components.map(async component => {
-    components[component.id] = {...await probeComponent(component, previous.components?.[component.id], {timeoutMs:config.timeoutMs, prelaunch:config.prelaunch}), checkedAt};
+    components[component.id] = {...await probeComponent(component, previous.components?.[component.id], {timeoutMs:config.timeoutMs, prelaunch:config.prelaunch, fetch:fetcher}), checkedAt};
   }));
   const raw = (previous.raw || []).filter(item => item.checkedAt.slice(0,10) === today);
   raw.push({checkedAt, components:Object.fromEntries(config.components.filter(c => c.probe !== 'manual').map(c => [c.id, {state:components[c.id].state, success:components[c.id].success, latencyMs:components[c.id].latencyMs}]))});

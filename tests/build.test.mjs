@@ -49,3 +49,13 @@ test('renders localized pages, incident content, 90 days and no supplier name', 
   assert.doesNotMatch(fr + en, /keycafe/i);
   assert.doesNotMatch(fr + en, /<script(?![^>]*\bsrc=)/i);
 });
+
+test('daily histories expose localized instructions for keyboard and touch exploration', () => {
+  const context = { config, current: { components: {} }, days: {}, incidents: [], now };
+  const fr = renderPage({ ...context, lang: 'fr' });
+  const en = renderPage({ ...context, lang: 'en' });
+  assert.match(fr, /flèches du clavier/);
+  assert.match(en, /arrow keys/);
+  assert.match(en, /drag/);
+  assert.match(en, /role="group"[^>]*aria-describedby="history-help"/);
+});

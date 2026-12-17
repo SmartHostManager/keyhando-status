@@ -14,7 +14,12 @@ fetch(document.body.dataset.current).then(r => r.ok ? r.json() : null).then(data
 setInterval(() => updateTime(timestamp), 60000);
 document.querySelectorAll('.bar').forEach(bar => {
   const show = () => { const tooltip = bar.closest('.component').querySelector('.tooltip'); tooltip.textContent = bar.getAttribute('aria-label'); tooltip.hidden = false; };
-  bar.addEventListener('focus', show);
+  bar.addEventListener('focus', () => {
+    bar.parentElement.querySelector('[tabindex="0"]')?.setAttribute('tabindex', '-1');
+    bar.tabIndex = 0;
+    show();
+  });
+  bar.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') show(); });
   bar.addEventListener('click', show);
   bar.addEventListener('keydown', event => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
@@ -23,5 +28,28 @@ document.querySelectorAll('.bar').forEach(bar => {
     const next = event.key === 'Home' ? 0 : event.key === 'End' ? bars.length - 1 : Math.max(0, Math.min(bars.length - 1, index + (event.key === 'ArrowLeft' ? -1 : 1)));
     bar.tabIndex = -1; bars[next].tabIndex = 0; bars[next].focus();
   });
+});
+// Dragging lets touch users inspect individual days even when bars are narrow.
+document.querySelectorAll('.bars').forEach(group => {
+  let dragging = false;
+  const selectAt = x => {
+    const rect = group.getBoundingClientRect();
+    const index = Math.max(0, Math.min(group.children.length - 1, Math.floor((x - rect.left) / rect.width * group.children.length)));
+    const bar = group.children[index];
+    group.querySelector('[tabindex="0"]')?.setAttribute('tabindex', '-1');
+    bar.tabIndex = 0;
+    const tooltip = group.closest('.component').querySelector('.tooltip');
+    tooltip.textContent = bar.getAttribute('aria-label');
+    tooltip.hidden = false;
+  };
+  group.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse') return;
+    dragging = true;
+    group.setPointerCapture(event.pointerId);
+    selectAt(event.clientX);
+  });
+  group.addEventListener('pointermove', event => { if (dragging) selectAt(event.clientX); });
+  group.addEventListener('pointerup', () => { dragging = false; });
+  group.addEventListener('pointercancel', () => { dragging = false; });
 });
 document.addEventListener('keydown', event => { if (event.key === 'Escape') document.querySelectorAll('.tooltip').forEach(tip => { tip.hidden = true; }); });

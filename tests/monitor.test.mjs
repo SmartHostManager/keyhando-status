@@ -67,3 +67,31 @@ test('server errors fail even if accidentally configured as accepted', async () 
   const result = await probeComponent(component, {consecutiveFailures:1}, {fetch,prelaunch:true});
   assert.equal(result.success,false); assert.equal(result.state,'degraded');
 });
+
+test('check runs retain only today’s raw samples and 90 days of daily history', async (t) => {
+  const { mkdtemp, mkdir, writeFile, readFile, readdir, rm } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { runChecks } = await import('../scripts/check.mjs');
+  const root = await mkdtemp(join(tmpdir(), 'keyhando-monitor-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'data', 'daily'), { recursive: true });
+  const component = { id: 'site', probe: 'http', urls: { prelaunch: 'https://example.test/' }, expectedStatuses: [200] };
+  await writeFile(join(root, 'status.config.json'), JSON.stringify({ prelaunch: true, components: [component] }));
+  await writeFile(join(root, 'data', 'daily', '2026-09.json'), JSON.stringify({ days: {
+    '2026-09-17': { site: { checks: 1, failures: 0, worstLatencyMs: 1, state: 'operational' } },
+    '2026-09-19': { site: { checks: 2, failures: 0, worstLatencyMs: 2, state: 'operational' } }
+  } }));
+  const fetch = async () => new Response('', { status: 200 });
+  await runChecks(root, { now: new Date('2026-12-16T23:59:00Z'), fetch });
+  await runChecks(root, { now: new Date('2026-12-17T00:01:00Z'), fetch });
+  await runChecks(root, { now: new Date('2026-12-17T00:06:00Z'), fetch });
+  const current = JSON.parse(await readFile(join(root, 'data', 'current.json'), 'utf8'));
+  assert.deepEqual(current.raw.map(item => item.checkedAt), ['2026-12-17T00:01:00.000Z', '2026-12-17T00:06:00.000Z']);
+  const files = await readdir(join(root, 'data', 'daily'));
+  const days = Object.assign({}, ...await Promise.all(files.map(async file => JSON.parse(await readFile(join(root, 'data', 'daily', file), 'utf8')).days)));
+  assert.equal(days['2026-09-17'], undefined);
+  assert.equal(days['2026-09-19'].site.checks, 2);
+  assert.equal(days['2026-12-16'].site.checks, 1);
+  assert.equal(days['2026-12-17'].site.checks, 2);
+});
