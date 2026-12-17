@@ -45,7 +45,7 @@ test('renders localized pages, incident content, 90 days and no supplier name', 
   const en = renderPage({ ...context, lang: 'en' });
   assert.match(fr, /lang="fr"/); assert.match(fr, /Espace client/); assert.match(fr, /Panne en cours/);
   assert.match(en, /lang="en"/); assert.match(en, /Customer area/); assert.match(en, /Major outage/);
-  assert.match(fr, /90\.00%/); assert.equal((fr.match(/class="bar /g) || []).length, 180);
+  assert.match(fr, /90,00\u00a0%/); assert.doesNotMatch(fr, /\d\.\d\d%/); assert.equal((fr.match(/class="bar /g) || []).length, 180);
   assert.doesNotMatch(fr + en, /keycafe/i);
   assert.doesNotMatch(fr + en, /<script(?![^>]*\bsrc=)/i);
 });

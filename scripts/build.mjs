@@ -16,6 +16,24 @@ text.fr.historyHelp = 'Pour consulter un jour, utilisez les flèches du clavier 
 text.en.historyHelp = 'Use the arrow keys or drag across the bars to explore each day.';
 const label = (state, lang) => state === 'outage' ? text[lang].outageState : state === 'degraded' ? text[lang].degradedState : text[lang][state] || text[lang].noData;
 
+// Banner icon: a solid disc in the state colour with a white, round-capped glyph, drawn in SVG so it
+// is optically centred whatever the font (a text glyph like a check mark sits off its baseline).
+const ICON_GLYPHS = {
+  operational: '<path d="M7.4 12.4l3.1 3.1 6.1-6.3"/>',
+  degraded: '<path d="M12 7.2v5.6"/><path d="M12 16.6v.2"/>',
+  outage: '<path d="M8.6 8.6l6.8 6.8"/><path d="M15.4 8.6l-6.8 6.8"/>',
+  unknown: '<path d="M8 12h8"/>',
+};
+// Percentages in the reader's language: « 99,98 % » in French, "99.98%" in English.
+function pctLabel(value, lang) {
+  const n = value.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return lang === 'fr' ? `${n}\u00a0%` : `${n}%`;
+}
+function bannerIcon(state) {
+  const glyph = ICON_GLYPHS[state] || ICON_GLYPHS.unknown;
+  return `<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
+}
+
 function scalar(value) {
   const v = value.trim();
   if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) return v.slice(1, -1);
@@ -79,8 +97,8 @@ export function renderPage({ config, current, days, incidents, lang, now = new D
     const state = states[c.id]?.state || (c.probe === 'manual' ? 'operational' : 'unknown');
     const records = dates.map(date => days[date]?.[c.id]);
     const checks = records.reduce((n, r) => n + (r?.checks || 0), 0), failures = records.reduce((n, r) => n + (r?.failures || 0), 0);
-    const uptime = checks ? `${((checks - failures) / checks * 100).toFixed(2)}%` : '—';
-    const bars = dates.map((date, i) => { const r = records[i], state = r?.checks ? r.state : 'unknown'; const pct = r?.checks ? `${((r.checks - r.failures) / r.checks * 100).toFixed(2)}% ${t.checks}` : t.noData; const tip = `${dateLabel(date, lang)} · ${label(state, lang)} · ${pct}`; return `<button class="bar ${esc(state)}" type="button" aria-label="${esc(tip)}" tabindex="${i === 89 ? '0' : '-1'}"></button>`; }).join('');
+    const uptime = checks ? pctLabel((checks - failures) / checks * 100, lang) : '—';
+    const bars = dates.map((date, i) => { const r = records[i], state = r?.checks ? r.state : 'unknown'; const pct = r?.checks ? `${pctLabel((r.checks - r.failures) / r.checks * 100, lang)} ${t.checks}` : t.noData; const tip = `${dateLabel(date, lang)} · ${label(state, lang)} · ${pct}`; return `<button class="bar ${esc(state)}" type="button" aria-label="${esc(tip)}" tabindex="${i === 89 ? '0' : '-1'}"></button>`; }).join('');
     const name = c.names?.[lang] || c.name?.[lang] || c[`name_${lang}`] || c.id;
     return `<section class="component"><div class="component-head"><h3>${esc(name)}</h3><span class="state ${esc(state)}"><span aria-hidden="true">●</span> ${esc(label(state, lang))}</span></div><div class="bars" role="group" aria-describedby="history-help" aria-label="${esc(name)}">${bars}</div><div class="bar-caption"><span>${t.past}</span><span>${uptime} ${t.uptime}</span><span>${t.today}</span></div><div class="tooltip" role="status" aria-live="polite" hidden></div></section>`;
   }).join('');
@@ -90,7 +108,7 @@ export function renderPage({ config, current, days, incidents, lang, now = new D
   const history = recent.filter(i => i.updates[0].state === 'resolved');
   const section = (heading, list) => list.length ? `<section class="incident-section"><h2>${heading}</h2>${list.map(i => incidentHtml(i, lang)).join('')}</section>` : '';
   const checkedAt = current.checkedAt && Number.isFinite(Date.parse(current.checkedAt)) ? current.checkedAt : '';
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"><title>KeyHando — ${t.title}</title><link rel="stylesheet" href="${prefix}assets/style.css"><link rel="alternate" type="application/atom+xml" title="${t.feed}" href="${prefix}${lang === 'en' ? 'en/' : ''}feed.xml"><script src="${prefix}assets/app.js" defer></script></head><body data-lang="${lang}" data-current="${prefix}data/current.json"><div class="shell"><header><a href="https://www.keyhando.com/" aria-label="KeyHando"><picture><source media="(prefers-color-scheme: dark)" srcset="${prefix}assets/keyhando-logo-primary-dark.svg"><img src="${prefix}assets/keyhando-logo-primary.svg" alt="KeyHando" width="164" height="38"></picture></a><nav aria-label="Language"><a href="${prefix}" ${lang === 'fr' ? 'aria-current="page"' : 'lang="fr"'}>FR</a><span aria-hidden="true">/</span><a href="${prefix}en/" ${lang === 'en' ? 'aria-current="page"' : 'lang="en"'}>EN</a></nav></header><main><div class="title-line"><h1>${t.title}</h1><p class="last-check" data-check-time="${esc(checkedAt)}">${checkedAt ? `${t.last} : ${esc(timeLabel(checkedAt, lang))}` : t.unknown}</p></div><div class="banner ${banner}"><span class="banner-icon" aria-hidden="true">${banner === 'operational' ? '✓' : '!'}</span><strong>${t[banner === 'operational' ? 'all' : banner === 'unknown' ? 'unknownBanner' : banner]}</strong></div><p id="history-help" class="history-help">${t.historyHelp}</p><div class="components">${rows}</div>${section(t.incidents, open)}${section(t.planned, planned)}<section class="incident-section"><h2>${t.history}</h2>${history.length ? history.map(i => incidentHtml(i, lang)).join('') : `<p class="empty">${t.none}</p>`}</section></main><footer><span>© KeyHando Limited</span><a href="https://www.keyhando.com/">keyhando.com</a><a href="${prefix}${lang === 'en' ? 'en/' : ''}feed.xml">${t.feed}</a></footer></div></body></html>`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'"><title>KeyHando — ${t.title}</title><link rel="stylesheet" href="${prefix}assets/style.css"><link rel="alternate" type="application/atom+xml" title="${t.feed}" href="${prefix}${lang === 'en' ? 'en/' : ''}feed.xml"><script src="${prefix}assets/app.js" defer></script></head><body data-lang="${lang}" data-current="${prefix}data/current.json"><div class="shell"><header><a href="https://www.keyhando.com/" aria-label="KeyHando"><picture><source media="(prefers-color-scheme: dark)" srcset="${prefix}assets/keyhando-logo-primary-dark.svg"><img src="${prefix}assets/keyhando-logo-primary.svg" alt="KeyHando" width="164" height="38"></picture></a><nav aria-label="Language"><a href="${prefix}" ${lang === 'fr' ? 'aria-current="page"' : 'lang="fr"'}>FR</a><span aria-hidden="true">/</span><a href="${prefix}en/" ${lang === 'en' ? 'aria-current="page"' : 'lang="en"'}>EN</a></nav></header><main><div class="title-line"><h1>${t.title}</h1><p class="last-check" data-check-time="${esc(checkedAt)}">${checkedAt ? `${t.last} : ${esc(timeLabel(checkedAt, lang))}` : t.unknown}</p></div><div class="banner ${banner}"><span class="banner-icon" aria-hidden="true">${bannerIcon(banner)}</span><strong>${t[banner === 'operational' ? 'all' : banner === 'unknown' ? 'unknownBanner' : banner]}</strong></div><p id="history-help" class="history-help">${t.historyHelp}</p><div class="components">${rows}</div>${section(t.incidents, open)}${section(t.planned, planned)}<section class="incident-section"><h2>${t.history}</h2>${history.length ? history.map(i => incidentHtml(i, lang)).join('') : `<p class="empty">${t.none}</p>`}</section></main><footer><span>© KeyHando Limited</span><a href="https://www.keyhando.com/">keyhando.com</a><a href="${prefix}${lang === 'en' ? 'en/' : ''}feed.xml">${t.feed}</a></footer></div></body></html>`;
 }
 
 async function readJson(path, fallback) { try { return JSON.parse((await readFile(path, 'utf8')).replace(/^\uFEFF/, '')); } catch (e) { if (e.code === 'ENOENT') return fallback; throw e; } }
