@@ -43,7 +43,8 @@ jobs:
         run: |
           node scripts/check.mjs
           node scripts/build.mjs
-          cp CNAME site/CNAME
+          # The custom domain is switched on by restoring CNAME (renamed CNAME.production during the test phase).
+          if [ -f CNAME ]; then cp CNAME site/CNAME; fi
       - name: Save compact monitoring snapshot
         env:
           EXPECTED_DATA_HEAD: ${{ steps.data.outputs.expected }}
