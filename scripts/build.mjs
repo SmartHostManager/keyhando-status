@@ -19,10 +19,10 @@ const label = (state, lang) => state === 'outage' ? text[lang].outageState : sta
 // Banner icon: a solid disc in the state colour with a white, round-capped glyph, drawn in SVG so it
 // is optically centred whatever the font (a text glyph like a check mark sits off its baseline).
 const ICON_GLYPHS = {
-  operational: '<path d="M7.4 12.4l3.1 3.1 6.1-6.3"/>',
-  degraded: '<path d="M12 7.2v5.6"/><path d="M12 16.6v.2"/>',
-  outage: '<path d="M8.6 8.6l6.8 6.8"/><path d="M15.4 8.6l-6.8 6.8"/>',
-  unknown: '<path d="M8 12h8"/>',
+  operational: '<path d="M8.5 14.4l3.6 3.6 7.4-7.6"/>',
+  degraded: '<path d="M14 8.5v6.5"/><path d="M14 19.4v.1"/>',
+  outage: '<path d="M10 10l8 8"/><path d="M18 10l-8 8"/>',
+  unknown: '<path d="M9.5 14h9"/>',
 };
 // Percentages in the reader's language: « 99,98 % » in French, "99.98%" in English.
 function pctLabel(value, lang) {
@@ -31,7 +31,7 @@ function pctLabel(value, lang) {
 }
 function bannerIcon(state) {
   const glyph = ICON_GLYPHS[state] || ICON_GLYPHS.unknown;
-  return `<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><circle cx="12" cy="12" r="12" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
+  return `<svg viewBox="0 0 28 28" width="28" height="28" focusable="false" shape-rendering="geometricPrecision"><circle cx="14" cy="14" r="14" fill="currentColor"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${glyph}</g></svg>`;
 }
 
 function scalar(value) {
