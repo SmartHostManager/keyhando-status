@@ -1,0 +1,76 @@
+name: Monitor and publish status
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: status-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Restore monitoring data
+        id: data
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote_data=$(git ls-remote --heads origin refs/heads/status-data)
+          if [ -n "$remote_data" ]; then
+            git fetch --no-tags origin refs/heads/status-data:refs/remotes/origin/status-data
+            expected=$(git rev-parse refs/remotes/origin/status-data)
+            rm -rf -- data
+            git checkout refs/remotes/origin/status-data -- data
+          else
+            expected=''
+          fi
+          echo "expected=$expected" >> "$GITHUB_OUTPUT"
+      - name: Test
+        run: node --test
+      - name: Probe and build
+        run: |
+          node scripts/check.mjs
+          node scripts/build.mjs
+          cp CNAME site/CNAME
+      - name: Save compact monitoring snapshot
+        env:
+          EXPECTED_DATA_HEAD: ${{ steps.data.outputs.expected }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # A parentless commit keeps reachable monitoring history to one snapshot.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/status-data-index"
+          rm -f -- "$GIT_INDEX_FILE"
+          git read-tree --empty
+          git add -f -- data
+          tree=$(git write-tree)
+          commit=$(git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit-tree "$tree" -m 'Update monitoring data')
+          git push --force-with-lease="refs/heads/status-data:$EXPECTED_DATA_HEAD" origin "$commit:refs/heads/status-data"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  deploy:
+    needs: monitor
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

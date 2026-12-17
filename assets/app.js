@@ -1,0 +1,27 @@
+const lang = document.documentElement.lang;
+const checked = document.querySelector('[data-check-time]');
+function updateTime(value) {
+  const date = new Date(value);
+  if (!value || !Number.isFinite(date.getTime())) return;
+  const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
+  const utc = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(date) + ' UTC';
+  const local = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(date);
+  checked.textContent = lang === 'fr' ? `Dernière vérification : il y a ${minutes} min · ${utc} · ${local} (heure locale)` : `Last checked: ${minutes} min ago · ${utc} · ${local} (local time)`;
+}
+let timestamp = checked.dataset.checkTime;
+updateTime(timestamp);
+fetch(document.body.dataset.current).then(r => r.ok ? r.json() : null).then(data => { if (data?.checkedAt) { timestamp = data.checkedAt; updateTime(timestamp); } }).catch(() => {});
+setInterval(() => updateTime(timestamp), 60000);
+document.querySelectorAll('.bar').forEach(bar => {
+  const show = () => { const tooltip = bar.closest('.component').querySelector('.tooltip'); tooltip.textContent = bar.getAttribute('aria-label'); tooltip.hidden = false; };
+  bar.addEventListener('focus', show);
+  bar.addEventListener('click', show);
+  bar.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const bars = Array.from(bar.parentElement.children), index = bars.indexOf(bar);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? bars.length - 1 : Math.max(0, Math.min(bars.length - 1, index + (event.key === 'ArrowLeft' ? -1 : 1)));
+    bar.tabIndex = -1; bars[next].tabIndex = 0; bars[next].focus();
+  });
+});
+document.addEventListener('keydown', event => { if (event.key === 'Escape') document.querySelectorAll('.tooltip').forEach(tip => { tip.hidden = true; }); });

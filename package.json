@@ -1,0 +1,14 @@
+{
+  "name": "keyhando-status",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs --sample",
+    "test": "node --test"
+  }
+}

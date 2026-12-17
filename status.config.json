@@ -1,0 +1,12 @@
+{
+  "prelaunch": true,
+  "timeoutMs": 10000,
+  "components": [
+    {"id":"site","names":{"fr":"Site web","en":"Website"},"probe":"http","urls":{"prelaunch":"https://test.keyhando.com/","production":"https://www.keyhando.com/"},"expectedStatuses":[200]},
+    {"id":"app","names":{"fr":"Espace client","en":"Customer area"},"probe":"http","urls":{"prelaunch":"https://app-test.keyhando.com/","production":"https://app.keyhando.com/"},"expectedStatuses":[200]},
+    {"id":"stay","names":{"fr":"Lien de séjour voyageur","en":"Guest stay link"},"probe":"http","urls":{"prelaunch":"https://stay-test.keyhando.com/","production":"https://stay.keyhando.com/"},"expectedStatusRanges":[[200,399]]},
+    {"id":"api","names":{"fr":"API","en":"API"},"probe":"http","urls":{"prelaunch":"https://app-test.keyhando.com/api","production":"https://app.keyhando.com/api"},"path":"/v1/public/health","expectedStatuses":[200]},
+    {"id":"cabinets","names":{"fr":"Armoires à clés connectées","en":"Connected key cabinets"},"probe":"statuspage","sources":[{"url":"https://status.keycafe.com/api/v2/summary.json","components":["API","SmartBox"]}],"todo":"Add our own integration health source when a public endpoint exists."},
+    {"id":"notifications","names":{"fr":"Notifications e-mail","en":"Email notifications"},"probe":"manual"}
+  ]
+}
