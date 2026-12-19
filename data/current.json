@@ -1,0 +1,206 @@
+{
+  "checkedAt": "2026-12-19T20:24:23.035Z",
+  "components": {
+    "notifications": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "latencyMs": null,
+      "checkedAt": "2026-12-19T20:24:23.035Z"
+    },
+    "cabinets": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "latencyMs": 236,
+      "success": true,
+      "sources": [
+        {
+          "state": "operational",
+          "consecutiveFailures": 0,
+          "latencyMs": 236,
+          "success": true
+        }
+      ],
+      "checkedAt": "2026-12-19T20:24:23.035Z"
+    },
+    "site": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 395,
+      "checkedAt": "2026-12-19T20:24:23.035Z"
+    },
+    "app": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 516,
+      "checkedAt": "2026-12-19T20:24:23.035Z"
+    },
+    "stay": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 535,
+      "checkedAt": "2026-12-19T20:24:23.035Z"
+    },
+    "api": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 764,
+      "checkedAt": "2026-12-19T20:24:23.035Z"
+    }
+  },
+  "raw": [
+    {
+      "checkedAt": "2026-12-19T01:31:46.415Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 293
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 541
+        },
+        "stay": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 591
+        },
+        "api": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 1036
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 294
+        }
+      }
+    },
+    {
+      "checkedAt": "2026-12-19T06:53:23.799Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 278
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 408
+        },
+        "stay": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 494
+        },
+        "api": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 1646
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 316
+        }
+      }
+    },
+    {
+      "checkedAt": "2026-12-19T12:52:53.838Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 239
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 616
+        },
+        "stay": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 666
+        },
+        "api": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 1037
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 161
+        }
+      }
+    },
+    {
+      "checkedAt": "2026-12-19T17:23:59.201Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 215
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 558
+        },
+        "stay": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 557
+        },
+        "api": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 795
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 367
+        }
+      }
+    },
+    {
+      "checkedAt": "2026-12-19T20:24:23.035Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 395
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 516
+        },
+        "stay": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 535
+        },
+        "api": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 764
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 236
+        }
+      }
+    }
+  ]
+}

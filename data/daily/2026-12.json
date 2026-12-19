@@ -1,0 +1,100 @@
+{
+  "days": {
+    "2026-12-17": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 312,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 492,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 556,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 1848,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 428,
+        "state": "operational"
+      }
+    },
+    "2026-12-18": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 292,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 578,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 601,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 1275,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 502,
+        "state": "operational"
+      }
+    },
+    "2026-12-19": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 395,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 616,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 666,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 1646,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 367,
+        "state": "operational"
+      }
+    }
+  }
+}
