@@ -95,3 +95,37 @@ test('check runs retain only today’s raw samples and 90 days of daily history'
   assert.equal(days['2026-12-16'].site.checks, 1);
   assert.equal(days['2026-12-17'].site.checks, 2);
 });
+
+test('every address of a component must answer as expected', async () => {
+  const component = {probe:'http',urls:{production:'https://app.example.test/'},expectedStatuses:[200],also:[{url:'https://signin.example.test/',expectedStatuses:[200]}]};
+  const seen = [];
+  const ok = async url => { seen.push(url); return new Response('', {status:200}); };
+  assert.equal((await probeComponent(component, {}, {fetch:ok, prelaunch:false})).success, true);
+  assert.deepEqual(seen.sort(), ['https://app.example.test/','https://signin.example.test/']);
+  const half = async url => new Response('', {status:url.includes('signin') ? 403 : 200});
+  const result = await probeComponent(component, {consecutiveFailures:1}, {fetch:half, prelaunch:false});
+  assert.equal(result.success, false); assert.equal(result.state, 'degraded');
+});
+
+test('hidden components are not probed and their stored days are kept', async (t) => {
+  const { mkdtemp, mkdir, writeFile, readFile, rm } = await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { runChecks } = await import('../scripts/check.mjs');
+  const root = await mkdtemp(join(tmpdir(), 'keyhando-hidden-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'data', 'daily'), { recursive: true });
+  const site = { id: 'site', probe: 'http', urls: { production: 'https://site.example.test/' }, expectedStatuses: [200] };
+  const stay = { id: 'stay', probe: 'http', hidden: true, urls: { production: 'https://stay.example.test/' }, expectedStatuses: [200] };
+  await writeFile(join(root, 'status.config.json'), JSON.stringify({ prelaunch: false, components: [site, stay] }));
+  await writeFile(join(root, 'data', 'daily', '2026-12.json'), JSON.stringify({ days: { '2026-12-21': { stay: { checks: 4, failures: 0, worstLatencyMs: 9, state: 'operational' } } } }));
+  const seen = [];
+  await runChecks(root, { now: new Date('2026-12-22T14:00:00Z'), fetch: async url => { seen.push(url); return new Response('', { status: 200 }); } });
+  assert.deepEqual(seen, ['https://site.example.test/']);
+  const current = JSON.parse(await readFile(join(root, 'data', 'current.json'), 'utf8'));
+  assert.deepEqual(Object.keys(current.components), ['site']);
+  const days = JSON.parse(await readFile(join(root, 'data', 'daily', '2026-12.json'), 'utf8')).days;
+  assert.equal(days['2026-12-21'].stay.checks, 4);
+  assert.equal(days['2026-12-22'].stay, undefined);
+  assert.equal(days['2026-12-22'].site.checks, 1);
+});

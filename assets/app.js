@@ -6,7 +6,9 @@ function updateTime(value) {
   const minutes = Math.max(0, Math.floor((Date.now() - date.getTime()) / 60000));
   const utc = new Intl.DateTimeFormat(lang, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }).format(date) + ' UTC';
   const local = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(date);
-  checked.textContent = lang === 'fr' ? `Dernière vérification : il y a ${minutes} min · ${utc} · ${local} (heure locale)` : `Last checked: ${minutes} min ago · ${utc} · ${local} (local time)`;
+  // Checks are not on a fixed rhythm: past an hour, say hours and minutes rather than a long count of minutes.
+  const age = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
+  checked.textContent = lang === 'fr' ? `Dernière vérification : il y a ${age} · ${utc} · ${local} (heure locale)` : `Last checked: ${age} ago · ${utc} · ${local} (local time)`;
 }
 let timestamp = checked.dataset.checkTime;
 updateTime(timestamp);

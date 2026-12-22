@@ -53,9 +53,11 @@ export async function probeComponent(component, previous = {}, options = {}) {
     try {
       const base = component.urls[prelaunch ? 'prelaunch' : 'production'];
       const url = `${base.replace(/\/$/, '')}${component.path || (base.endsWith('/') ? '/' : '')}`;
-      const response = await request(url, timeoutMs, fetcher);
-      latencyMs = response.latencyMs;
-      success = response.value < 500 && ((component.expectedStatuses || []).includes(response.value) || (component.expectedStatusRanges || []).some(([low,high]) => response.value >= low && response.value <= high));
+      // Every address of the component must answer as expected: its own, then the ones listed in "also".
+      const targets = [{url, expectedStatuses:component.expectedStatuses, expectedStatusRanges:component.expectedStatusRanges}, ...(component.also || [])];
+      const responses = await Promise.all(targets.map(target => request(target.url, timeoutMs, fetcher)));
+      latencyMs = Math.max(...responses.map(response => response.latencyMs));
+      success = responses.every((response, i) => response.value < 500 && ((targets[i].expectedStatuses || []).includes(response.value) || (targets[i].expectedStatusRanges || []).some(([low,high]) => response.value >= low && response.value <= high)));
     } catch { latencyMs = Math.round(performance.now() - start); }
     return {...nextState(previous, success), success, latencyMs};
   }
@@ -95,17 +97,19 @@ export async function runChecks(root = process.cwd(), { now = new Date(), fetch:
   await mkdir(dailyDir, {recursive:true});
   const previous = await readJson(join(dataDir,'current.json'), {components:{},raw:[]});
   const checkedAt = now.toISOString(), today = checkedAt.slice(0,10);
+  // Hidden components are not probed; their stored days stay in the daily files until they age out.
+  const active = config.components.filter(component => !component.hidden);
   const components = {};
-  await Promise.all(config.components.map(async component => {
+  await Promise.all(active.map(async component => {
     components[component.id] = {...await probeComponent(component, previous.components?.[component.id], {timeoutMs:config.timeoutMs, prelaunch:config.prelaunch, fetch:fetcher}), checkedAt};
   }));
   const raw = (previous.raw || []).filter(item => item.checkedAt.slice(0,10) === today);
-  raw.push({checkedAt, components:Object.fromEntries(config.components.filter(c => c.probe !== 'manual').map(c => [c.id, {state:components[c.id].state, success:components[c.id].success, latencyMs:components[c.id].latencyMs}]))});
+  raw.push({checkedAt, components:Object.fromEntries(active.filter(c => c.probe !== 'manual').map(c => [c.id, {state:components[c.id].state, success:components[c.id].success, latencyMs:components[c.id].latencyMs}]))});
   const files = (await readdir(dailyDir)).filter(name => /^\d{4}-\d{2}\.json$/.test(name));
   let allDays = {};
   for (const name of files) Object.assign(allDays, (await readJson(join(dailyDir,name))).days);
   const day = allDays[today] || {};
-  for (const c of config.components.filter(c => c.probe !== 'manual')) day[c.id] = aggregateDay(day[c.id], components[c.id]);
+  for (const c of active.filter(c => c.probe !== 'manual')) day[c.id] = aggregateDay(day[c.id], components[c.id]);
   allDays[today] = day;
   allDays = pruneDaily(allDays, today);
   const months = {};

@@ -59,3 +59,65 @@ test('daily histories expose localized instructions for keyboard and touch explo
   assert.match(en, /drag/);
   assert.match(en, /role="group"[^>]*aria-describedby="history-help"/);
 });
+
+// 22/12/2026: the page says only what was measured.
+const later = new Date('2026-12-22T14:00:00Z');
+const section = (html, name) => html.split('<section class="component">').find(part => part.includes(`<h3>${name}</h3>`)) || '';
+
+test('a short history names its real period and its counts, never 90 days', () => {
+  const context = { config, current: { checkedAt: later.toISOString(), components: { api: { state: 'operational' }, app: { state: 'operational' } } }, days: { '2026-12-17': { app: { checks: 10, failures: 1, state: 'degraded' } }, '2026-12-18': { app: { checks: 17, failures: 0, state: 'operational' } } }, incidents: [], now: later };
+  const fr = renderPage({ ...context, lang: 'fr' }), en = renderPage({ ...context, lang: 'en' });
+  assert.match(section(fr, 'Espace client'), /96,30\u00a0% des vérifications réussies \(26 sur 27\) depuis le 17 décembre 2026/);
+  assert.match(section(en, 'Customer area'), /96\.30% of checks successful \(26 of 27\) since December 17, 2026/);
+  assert.doesNotMatch(fr + en, /sur 90 jours|over 90 days|disponibilité|uptime/);
+});
+
+test('a service without measures shows no percentage', () => {
+  const html = renderPage({ config, current: { components: { api: { state: 'operational' }, app: { state: 'operational' } } }, days: { '2026-12-17': { app: { checks: 10, failures: 0, state: 'operational' } } }, incidents: [], lang: 'fr', now: later });
+  const api = section(html, 'API').split('class="bar-caption"')[1];
+  assert.doesNotMatch(api, /%/);
+  assert.match(api, /Aucune donnée/);
+});
+
+test('ninety measured days are called ninety days', () => {
+  const days = {}; for (let i = 0; i < 90; i++) days[new Date(Date.UTC(2026, 11, 22) - i * 86400000).toISOString().slice(0, 10)] = { app: { checks: 4, failures: 0, state: 'operational' } };
+  const html = renderPage({ config, current: { components: {} }, days, incidents: [], lang: 'fr', now: later });
+  assert.match(section(html, 'Espace client'), /100,00\u00a0% des vérifications réussies \(360 sur 360\) sur 90 jours/);
+});
+
+test('a component with a start date ignores the measures made before it', () => {
+  const since = { components: [{ id: 'site', names: { fr: 'Site web', en: 'Website' }, since: '2026-12-22' }] };
+  const days = { '2026-12-21': { site: { checks: 5, failures: 5, state: 'outage' } }, '2026-12-22': { site: { checks: 2, failures: 0, state: 'operational' } } };
+  const html = renderPage({ config: since, current: { components: { site: { state: 'operational' } } }, days, incidents: [], lang: 'fr', now: later });
+  assert.match(html, /100,00\u00a0% des vérifications réussies \(2 sur 2\) depuis le 22 décembre 2026/);
+  assert.equal((html.match(/class="bar outage"/g) || []).length, 0);
+  const before = renderPage({ config: since, current: { components: { site: { state: 'operational' } } }, days: { '2026-12-21': days['2026-12-21'] }, incidents: [], lang: 'fr', now: new Date('2026-12-21T14:00:00Z') });
+  assert.match(before, /<p class="measure">Mesures à partir du 22 décembre 2026<\/p>/);
+  assert.doesNotMatch(before.split('class="bar-caption"')[1], /%/);
+});
+
+test('hidden components are neither displayed nor counted in the banner', () => {
+  const hidden = { components: [{ id: 'app', names: { fr: 'Espace client', en: 'Customer area' } }, { id: 'stay', names: { fr: 'Lien de séjour voyageur', en: 'Guest stay link' }, hidden: true }] };
+  const html = renderPage({ config: hidden, current: { components: { app: { state: 'operational' }, stay: { state: 'outage' } } }, days: { '2026-12-22': { app: { checks: 1, failures: 0, state: 'operational' }, stay: { checks: 1, failures: 1, state: 'outage' } } }, incidents: [], lang: 'fr', now: later });
+  assert.doesNotMatch(html, /Lien de séjour/);
+  assert.match(html, /Tous les services fonctionnent/);
+  assert.equal((html.match(/class="bar /g) || []).length, 90);
+});
+
+test('pages are closed to search engines and promise no period for incidents', () => {
+  const html = renderPage({ config, current: { components: {} }, days: {}, incidents: [], lang: 'fr', now: later }) + renderPage({ config, current: { components: {} }, days: {}, incidents: [], lang: 'en', now: later });
+  assert.equal((html.match(/<meta name="robots" content="noindex, nofollow">/g) || []).length, 2);
+  assert.doesNotMatch(html, /90 derniers jours|last 90 days/);
+});
+
+test('robots.txt closes the page like the website: one review robot allowed, no sitemap', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const robots = (await readFile(new URL('../robots.txt', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+  assert.match(robots, /^User-agent: Stripebot\nAllow: \/\n\nUser-agent: \*\nDisallow: \/\n/m);
+  assert.equal((robots.match(/^Allow:/gm) || []).length, 1);
+  assert.doesNotMatch(robots, /sitemap/i);
+  const { build } = await import('../scripts/build.mjs');
+  const out = await build({ sample: true });
+  assert.equal((await readFile(new URL('../preview/robots.txt', import.meta.url), 'utf8')).replaceAll('\r\n', '\n'), robots);
+  assert.match(out, /preview$/);
+});
