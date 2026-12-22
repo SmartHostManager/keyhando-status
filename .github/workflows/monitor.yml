@@ -2,7 +2,9 @@ name: Monitor and publish status
 
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    # Four fixed odd minutes an hour: crowded schedules (every five minutes, the top of the hour) are the
+    # first ones GitHub delays or drops. Best effort all the same: the page promises no frequency.
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 concurrency:

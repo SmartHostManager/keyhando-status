@@ -121,3 +121,19 @@ test('robots.txt closes the page like the website: one review robot allowed, no 
   assert.equal((await readFile(new URL('../preview/robots.txt', import.meta.url), 'utf8')).replaceAll('\r\n', '\n'), robots);
   assert.match(out, /preview$/);
 });
+test('the incident files of the repository parse and name the cabinets incident of 21/12 without its source', async () => {
+  const { readFile, readdir } = await import('node:fs/promises');
+  const dir = new URL('../incidents/', import.meta.url);
+  const files = (await readdir(dir)).filter(name => name.endsWith('.md'));
+  assert.ok(files.includes('2026-12-21-reseau-mobile-armoires.md'));
+  for (const name of files) {
+    const incident = parseIncident(await readFile(new URL(name, dir), 'utf8'), name.slice(0, -3));
+    assert.doesNotMatch(JSON.stringify(incident), /keycafe/i);
+  }
+  const incident = parseIncident(await readFile(new URL('2026-12-21-reseau-mobile-armoires.md', dir), 'utf8'), 'x');
+  assert.deepEqual(incident.components, ['cabinets']);
+  assert.equal(incident.impact, 'minor');
+  assert.equal(incident.updates[0].state, 'resolved');
+  assert.equal(incident.updates[0].at, '2026-12-21T23:34:00Z');
+  assert.equal(incident.updates.at(-1).at, '2026-12-21T15:20:00Z');
+});
