@@ -149,8 +149,33 @@ test('the served page says the services were working at the last check, in neutr
   assert.match(fr, /<body class="stale"/);
 });
 
-test('a banner that reports a problem carries no live wording to switch to', () => {
-  const html = renderPage({ config, current: { checkedAt: later.toISOString(), components: { api: { state: 'outage' }, app: { state: 'operational' } } }, days: {}, incidents: [], lang: 'fr', now: later });
-  assert.match(html, /<div class="banner outage">/);
+test('a problem seen by the checks is told as of the last check, in its own colour, in both languages', () => {
+  const page = (state, lang) => renderPage({ config, current: { checkedAt: later.toISOString(), components: { api: { state }, app: { state: 'operational' } } }, days: {}, incidents: [], lang, now: later });
+  assert.match(page('outage', 'fr'), /<div class="banner outage" data-live="Panne en cours" data-checked="Panne constatée à la dernière vérification">/);
+  assert.match(page('outage', 'fr'), /<strong>Panne constatée à la dernière vérification<\/strong>/);
+  assert.match(page('degraded', 'fr'), /<div class="banner degraded" data-live="Certains services sont perturbés" data-checked="Certains services étaient perturbés à la dernière vérification">/);
+  assert.match(page('outage', 'en'), /<strong>Major outage at the last check<\/strong>/);
+  assert.match(page('degraded', 'en'), /<strong>Some systems were degraded at the last check<\/strong>/);
+});
+
+test('a problem declared by an open incident does not depend on the last check', () => {
+  const declared = { ...parseIncident(sample), impact: 'minor' };
+  const page = state => renderPage({ config, current: { checkedAt: later.toISOString(), components: { api: { state }, app: { state: 'operational' } } }, days: {}, incidents: [declared], lang: 'fr', now: later });
+  assert.match(page('operational'), /<div class="banner degraded"><span/);
+  assert.match(page('operational'), /<strong>Certains services sont perturbés<\/strong>/);
+  // The checks saw the same level as the incident: the incident is still open, so the problem is still current.
+  assert.match(page('degraded'), /<div class="banner degraded"><span/);
+  assert.doesNotMatch(page('degraded'), /data-live=/);
+});
+
+test('a measured outage on another service, worse than the open incident, is told as of the last check', () => {
+  const declared = { ...parseIncident(sample), impact: 'minor', components: ['api'] };
+  const html = renderPage({ config, current: { checkedAt: later.toISOString(), components: { api: { state: 'operational' }, app: { state: 'outage' } } }, days: {}, incidents: [declared], lang: 'fr', now: later });
+  assert.match(html, /<strong>Panne constatée à la dernière vérification<\/strong>/);
+});
+
+test('without any check the banner stays on waiting and has nothing to switch to', () => {
+  const html = renderPage({ config, current: { components: {} }, days: {}, incidents: [], lang: 'fr', now: later });
+  assert.match(html, /<div class="banner unknown"><span/);
   assert.doesNotMatch(html, /data-live=/);
 });

@@ -1,6 +1,7 @@
 const lang = document.documentElement.lang;
 const checked = document.querySelector('[data-check-time]');
 const banner = document.querySelector('.banner[data-live]');
+const healthy = banner?.classList.contains('checked');
 function updateTime(value) {
   const date = new Date(value);
   if (!value || !Number.isFinite(date.getTime())) return;
@@ -14,8 +15,11 @@ function updateTime(value) {
   const fresh = minutes <= 60;
   document.body.classList.toggle('stale', !fresh);
   if (banner) {
-    banner.classList.toggle('operational', fresh);
-    banner.classList.toggle('checked', !fresh);
+    // A banner that reports a problem keeps its own colour: only its wording follows the age.
+    if (healthy) {
+      banner.classList.toggle('operational', fresh);
+      banner.classList.toggle('checked', !fresh);
+    }
     banner.querySelector('strong').textContent = fresh ? banner.dataset.live : banner.dataset.checked;
   }
   checked.textContent = lang === 'fr' ? `Dernière vérification : il y a ${age} · ${utc} · ${local} (heure locale)` : `Last checked: ${age} ago · ${utc} · ${local} (local time)`;
