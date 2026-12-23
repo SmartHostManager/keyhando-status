@@ -16,7 +16,7 @@ text.fr.unknownBanner = 'État des services en attente de vérification'; text.e
 // Checks can be hours apart: the built page speaks of the last check; assets/app.js switches to the
 // present tense and to green only while that check is under an hour old.
 text.fr.allChecked = 'Tous les services fonctionnaient à la dernière vérification'; text.en.allChecked = 'All systems were operational at the last check';
-text.fr.historyHelp ='Pour consulter un jour, utilisez les flèches du clavier ou faites glisser votre doigt sur les barres.';
+text.fr.historyHelp = 'Pour consulter un jour, utilisez les flèches du clavier ou faites glisser votre doigt sur les barres.';
 text.en.historyHelp = 'Use the arrow keys or drag across the bars to explore each day.';
 const label = (state, lang) => state === 'outage' ? text[lang].outageState : state === 'degraded' ? text[lang].degradedState : text[lang][state] || text[lang].noData;
 
