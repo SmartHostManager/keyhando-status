@@ -1,5 +1,6 @@
 const lang = document.documentElement.lang;
 const checked = document.querySelector('[data-check-time]');
+const banner = document.querySelector('.banner[data-live]');
 function updateTime(value) {
   const date = new Date(value);
   if (!value || !Number.isFinite(date.getTime())) return;
@@ -8,6 +9,15 @@ function updateTime(value) {
   const local = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(date);
   // Checks are not on a fixed rhythm: past an hour, say hours and minutes rather than a long count of minutes.
   const age = minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
+  // A check over an hour old says nothing sure about now: the banner then speaks of the last check,
+  // in neutral colours, and the service states lose their green (class "stale", as the page is built).
+  const fresh = minutes <= 60;
+  document.body.classList.toggle('stale', !fresh);
+  if (banner) {
+    banner.classList.toggle('operational', fresh);
+    banner.classList.toggle('checked', !fresh);
+    banner.querySelector('strong').textContent = fresh ? banner.dataset.live : banner.dataset.checked;
+  }
   checked.textContent = lang === 'fr' ? `Dernière vérification : il y a ${age} · ${utc} · ${local} (heure locale)` : `Last checked: ${age} ago · ${utc} · ${local} (local time)`;
 }
 let timestamp = checked.dataset.checkTime;

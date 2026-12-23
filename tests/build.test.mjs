@@ -137,3 +137,20 @@ test('the incident files of the repository parse and name the cabinets incident 
   assert.equal(incident.updates[0].at, '2026-12-21T23:34:00Z');
   assert.equal(incident.updates.at(-1).at, '2026-12-21T15:20:00Z');
 });
+
+// 23/12/2026: checks can be hours apart. Without its script the page speaks of the last check, never of now.
+test('the served page says the services were working at the last check, in neutral colours', () => {
+  const context = { config, current: { checkedAt: later.toISOString(), components: { api: { state: 'operational' }, app: { state: 'operational' } } }, days: {}, incidents: [], now: later };
+  const fr = renderPage({ ...context, lang: 'fr' }), en = renderPage({ ...context, lang: 'en' });
+  assert.match(fr, /<div class="banner checked" data-live="Tous les services fonctionnent" data-checked="Tous les services fonctionnaient à la dernière vérification">/);
+  assert.match(fr, /<strong>Tous les services fonctionnaient à la dernière vérification<\/strong>/);
+  assert.match(en, /<strong>All systems were operational at the last check<\/strong>/);
+  assert.doesNotMatch(fr + en, /class="banner operational"/);
+  assert.match(fr, /<body class="stale"/);
+});
+
+test('a banner that reports a problem carries no live wording to switch to', () => {
+  const html = renderPage({ config, current: { checkedAt: later.toISOString(), components: { api: { state: 'outage' }, app: { state: 'operational' } } }, days: {}, incidents: [], lang: 'fr', now: later });
+  assert.match(html, /<div class="banner outage">/);
+  assert.doesNotMatch(html, /data-live=/);
+});
