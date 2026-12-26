@@ -1,0 +1,276 @@
+{
+  "days": {
+    "2026-12-17": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 312,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 492,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 556,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 1848,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 428,
+        "state": "operational"
+      }
+    },
+    "2026-12-18": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 292,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 578,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 601,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 1275,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 502,
+        "state": "operational"
+      }
+    },
+    "2026-12-19": {
+      "site": {
+        "checks": 6,
+        "failures": 0,
+        "worstLatencyMs": 395,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 6,
+        "failures": 0,
+        "worstLatencyMs": 616,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 6,
+        "failures": 0,
+        "worstLatencyMs": 666,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 6,
+        "failures": 0,
+        "worstLatencyMs": 1646,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 6,
+        "failures": 0,
+        "worstLatencyMs": 515,
+        "state": "operational"
+      }
+    },
+    "2026-12-20": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 543,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 718,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 762,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 1245,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 567,
+        "state": "operational"
+      }
+    },
+    "2026-12-21": {
+      "site": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 365,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 505,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 530,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 956,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 4,
+        "failures": 1,
+        "worstLatencyMs": 402,
+        "state": "degraded"
+      }
+    },
+    "2026-12-22": {
+      "site": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 711,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 690,
+        "state": "operational"
+      },
+      "stay": {
+        "checks": 2,
+        "failures": 0,
+        "worstLatencyMs": 485,
+        "state": "operational"
+      },
+      "api": {
+        "checks": 2,
+        "failures": 0,
+        "worstLatencyMs": 852,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 550,
+        "state": "operational"
+      }
+    },
+    "2026-12-23": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 577,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 555,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 8425,
+        "state": "operational"
+      }
+    },
+    "2026-12-24": {
+      "site": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 639,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 626,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 2994,
+        "state": "operational"
+      }
+    },
+    "2026-12-25": {
+      "site": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 662,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 662,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 5,
+        "failures": 0,
+        "worstLatencyMs": 484,
+        "state": "operational"
+      }
+    },
+    "2026-12-26": {
+      "site": {
+        "checks": 3,
+        "failures": 0,
+        "worstLatencyMs": 571,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 3,
+        "failures": 0,
+        "worstLatencyMs": 466,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 3,
+        "failures": 0,
+        "worstLatencyMs": 383,
+        "state": "operational"
+      }
+    }
+  }
+}

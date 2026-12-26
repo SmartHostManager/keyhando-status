@@ -1,0 +1,96 @@
+{
+  "checkedAt": "2026-12-26T16:28:11.987Z",
+  "components": {
+    "cabinets": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "latencyMs": 383,
+      "success": true,
+      "sources": [
+        {
+          "state": "operational",
+          "consecutiveFailures": 0,
+          "latencyMs": 383,
+          "success": true
+        }
+      ],
+      "checkedAt": "2026-12-26T16:28:11.987Z"
+    },
+    "site": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 430,
+      "checkedAt": "2026-12-26T16:28:11.987Z"
+    },
+    "app": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 443,
+      "checkedAt": "2026-12-26T16:28:11.987Z"
+    }
+  },
+  "raw": [
+    {
+      "checkedAt": "2026-12-26T03:17:30.845Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 571
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 456
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 363
+        }
+      }
+    },
+    {
+      "checkedAt": "2026-12-26T10:10:23.004Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 461
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 466
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 342
+        }
+      }
+    },
+    {
+      "checkedAt": "2026-12-26T16:28:11.987Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 430
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 443
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 383
+        }
+      }
+    }
+  ]
+}
