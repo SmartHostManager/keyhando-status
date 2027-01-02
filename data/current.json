@@ -1,0 +1,76 @@
+{
+  "checkedAt": "2027-01-02T10:07:45.125Z",
+  "components": {
+    "cabinets": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "latencyMs": 389,
+      "success": true,
+      "sources": [
+        {
+          "state": "operational",
+          "consecutiveFailures": 0,
+          "latencyMs": 389,
+          "success": true
+        }
+      ],
+      "checkedAt": "2027-01-02T10:07:45.125Z"
+    },
+    "site": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 419,
+      "checkedAt": "2027-01-02T10:07:45.125Z"
+    },
+    "app": {
+      "state": "operational",
+      "consecutiveFailures": 0,
+      "success": true,
+      "latencyMs": 432,
+      "checkedAt": "2027-01-02T10:07:45.125Z"
+    }
+  },
+  "raw": [
+    {
+      "checkedAt": "2027-01-02T02:57:09.226Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 323
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 324
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 141
+        }
+      }
+    },
+    {
+      "checkedAt": "2027-01-02T10:07:45.125Z",
+      "components": {
+        "site": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 419
+        },
+        "app": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 432
+        },
+        "cabinets": {
+          "state": "operational",
+          "success": true,
+          "latencyMs": 389
+        }
+      }
+    }
+  ]
+}

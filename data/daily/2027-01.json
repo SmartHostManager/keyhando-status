@@ -1,0 +1,44 @@
+{
+  "days": {
+    "2027-01-01": {
+      "site": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 661,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 561,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 4,
+        "failures": 0,
+        "worstLatencyMs": 412,
+        "state": "operational"
+      }
+    },
+    "2027-01-02": {
+      "site": {
+        "checks": 2,
+        "failures": 0,
+        "worstLatencyMs": 419,
+        "state": "operational"
+      },
+      "app": {
+        "checks": 2,
+        "failures": 0,
+        "worstLatencyMs": 432,
+        "state": "operational"
+      },
+      "cabinets": {
+        "checks": 2,
+        "failures": 0,
+        "worstLatencyMs": 389,
+        "state": "operational"
+      }
+    }
+  }
+}
